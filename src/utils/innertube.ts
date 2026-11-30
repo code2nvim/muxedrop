@@ -119,8 +119,8 @@ export const searchAtom = atom(null, async (_, set, query: string) => {
   const results = search.videos
     .filter((video) => video.is(YTNodes.Video))
     .map(({ video_id }) => video_id)
-    .map((vid, idx) => ({
-      uid: `${vid}-${idx}`,
+    .map((vid) => ({
+      uid: randomUUID(),
       vid,
     }));
   set(resultsAtom, results);

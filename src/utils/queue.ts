@@ -52,6 +52,15 @@ export const resetPlayingAtom = atom(null, (_, set) => {
   set(playingAtom, "");
 });
 
+export const enqueueAtom = atom(
+  null,
+  (get, set, video: { uid: string; vid: string }) => {
+    const queue = get(queueAtom);
+    set(queueAtom, [...queue, video]);
+    set(playingAtom, video.uid);
+  },
+);
+
 export const playNextAtom = atom(null, (get, set) => {
   const queue = get(queueAtom);
   const playing = get(playingAtom);

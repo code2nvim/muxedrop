@@ -23,25 +23,27 @@ export function Playlist() {
 
   return (
     <View className="w-full flex-1">
-      <Pressable
-        style={{
-          ...style,
-          overflow: expand ? "visible" : "hidden",
-        }}
-        className="flex-row items-center justify-start gap-1 rounded-md border-2 p-2"
-        onPress={() => setExpand(!expand)}
-      >
-        <SymbolView
-          name={{ android: "chevron_right" }}
-          style={{ transform: [{ rotate: expand ? "90deg" : "0deg" }] }}
-        />
-        <Text
-          className="flex-1 text-black dark:text-white"
-          numberOfLines={expand ? 0 : 1}
+      <View className="px-2">
+        <Pressable
+          style={{
+            ...style,
+            overflow: expand ? "visible" : "hidden",
+          }}
+          className="flex-row items-center justify-start gap-1 rounded-md border-2 p-2"
+          onPress={() => setExpand(!expand)}
         >
-          {info?.title ?? "Loading playlist..."}
-        </Text>
-      </Pressable>
+          <SymbolView
+            name={{ android: "chevron_right" }}
+            style={{ transform: [{ rotate: expand ? "90deg" : "0deg" }] }}
+          />
+          <Text
+            className="flex-1 text-black dark:text-white"
+            numberOfLines={expand ? 0 : 1}
+          >
+            {info?.title ?? "Loading playlist..."}
+          </Text>
+        </Pressable>
+      </View>
       {expand && (
         <View className="flex-1">
           <FlatList

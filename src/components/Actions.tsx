@@ -1,17 +1,23 @@
+import { useIndexedPlaylist, useResults } from "@/utils/innertube.ts";
+import {
+  enqueueAtom,
+  playAtom,
+  playQueueAtom,
+  removeVideoAtom,
+} from "@/utils/queue.ts";
 import { useStyle } from "@/utils/style.ts";
-import { useSetAtom } from "jotai/react";
-import { playAtom, playQueueAtom, removeVideoAtom } from "@/utils/queue.ts";
-import { useIndexedPlaylist } from "@/utils/innertube.ts";
-import { Pressable, View } from "react-native";
+import { randomUUID } from "expo-crypto";
 import { Text } from "expo-router/react-navigation";
 import { SymbolView, SymbolViewProps } from "expo-symbols";
+import { useSetAtom } from "jotai/react";
 import { ReactElement } from "react";
+import { Pressable, View } from "react-native";
 
 export function PlaylistActions({ uid, from }: { uid: string; from: string }) {
-  const play = useSetAtom(playAtom);
-
   const playlist = useIndexedPlaylist(from ?? "") ?? [];
   const playQueue = useSetAtom(playQueueAtom);
+
+  const vid = playlist.find((video) => video.uid === uid)?.vid;
 
   return (
     <View className="w-full flex-row gap-2 pt-1">
@@ -20,7 +26,7 @@ export function PlaylistActions({ uid, from }: { uid: string; from: string }) {
       <Action
         label="Play"
         symbol={<SymbolView name={{ android: "play_circle" }} />}
-        action={() => play(uid)}
+        action={() => playQueue([{ uid, vid: vid! }], uid)}
       />
 
       <Action
@@ -39,8 +45,11 @@ export function PlaylistActions({ uid, from }: { uid: string; from: string }) {
 }
 
 export function ResultActions({ uid }: { uid: string }) {
-  const play = useSetAtom(playAtom);
-  const remove = useSetAtom(removeVideoAtom);
+  const playQueue = useSetAtom(playQueueAtom);
+  const enqueue = useSetAtom(enqueueAtom);
+
+  const results = useResults();
+  const vid = results?.find((video) => video.uid === uid)?.vid;
 
   return (
     <View className="w-full flex-row gap-2 pt-1">
@@ -49,13 +58,13 @@ export function ResultActions({ uid }: { uid: string }) {
       <Action
         label="Play"
         symbol={<SymbolView name={{ android: "play_circle" }} />}
-        action={() => play(uid)}
+        action={() => playQueue([{ uid, vid: vid! }], uid)}
       />
 
       <Action
-        label="Queue"
+        label="Enqueue"
         symbol={<SymbolView name={{ android: "queue" }} />}
-        action={() => remove(uid)}
+        action={() => enqueue({ uid: randomUUID(), vid: vid! })}
       />
 
       <Action

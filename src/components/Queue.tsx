@@ -12,7 +12,9 @@ export function Queue() {
         contentContainerClassName="gap-2 pb-2 px-2"
         keyExtractor={({ uid }) => uid}
         maxToRenderPerBatch={15}
-        renderItem={({ item: { uid } }) => <VideoCard key={uid} uid={uid} />}
+        renderItem={({ item: { uid } }) => (
+          <VideoCard key={uid} uid={uid} from="queue" />
+        )}
       />
     </View>
   );

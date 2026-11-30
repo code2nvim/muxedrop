@@ -44,12 +44,12 @@ export function usePlaying() {
   return video ?? { uid: "", vid: "" };
 }
 
-export const resetPlayingAtom = atom(null, (_, set) => {
-  set(playingAtom, "");
-});
-
 export const playAtom = atom(null, (_, set, uid: string) => {
   set(playingAtom, uid);
+});
+
+export const resetPlayingAtom = atom(null, (_, set) => {
+  set(playingAtom, "");
 });
 
 export const playNextAtom = atom(null, (get, set) => {

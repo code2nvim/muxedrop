@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { randomUUID } from "expo-crypto";
 import { atom, useAtom, useAtomValue } from "jotai";
 import { atomWithStorage, createJSONStorage } from "jotai/utils";
 import useSWR from "swr";
@@ -83,13 +84,13 @@ export function usePlaylist(id: string) {
   return playlist;
 }
 
-export function useGenPlaylist(id: string) {
+export function useIndexedPlaylist(id: string) {
   const videos = usePlaylistVideos(id);
   const { data: playlist } = useSWRImmutable(
     id && videos ? `/playlist/gen/${id}` : null,
     () => {
-      const playlist = (videos ?? []).map((vid, idx) => ({
-        uid: `${id}-${idx}`,
+      const playlist = (videos ?? []).map((vid) => ({
+        uid: randomUUID(),
         vid,
       }));
       return playlist;

@@ -1,5 +1,5 @@
 import { VideoCard } from "@/components/Video.tsx";
-import { useGenPlaylist, usePlaylist } from "@/utils/innertube.ts";
+import { useIndexedPlaylist, usePlaylist } from "@/utils/innertube.ts";
 import { useStyle } from "@/utils/style.ts";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SymbolView } from "expo-symbols";
@@ -18,7 +18,7 @@ export function Playlist() {
   const [expand, setExpand] = useState(false);
 
   const id = useAtomValue(playlistAtom);
-  const playlist = useGenPlaylist(id);
+  const playlist = useIndexedPlaylist(id);
   const info = usePlaylist(id)?.info;
 
   return (

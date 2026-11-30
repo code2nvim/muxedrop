@@ -1,20 +1,17 @@
 import {
-  useGenPlaylist,
+  PlaylistActions,
+  QueueActions,
+  ResultActions,
+} from "@/components/Actions.tsx";
+import {
+  useIndexedPlaylist,
   useResults,
   useVideoInfo,
   useVideoTarget,
 } from "@/utils/innertube.ts";
-import {
-  playAtom,
-  playNextAtom,
-  playQueueAtom,
-  removeVideoAtom,
-  usePlaying,
-  useQueue,
-} from "@/utils/queue.ts";
+import { playNextAtom, usePlaying, useQueue } from "@/utils/queue.ts";
 import { useStyle } from "@/utils/style.ts";
 import { useEventListener } from "expo";
-import { SymbolView } from "expo-symbols";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { atom, useAtomValue, useSetAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
@@ -31,7 +28,6 @@ export function VideoPlayer() {
 
   const player = useVideoPlayer(target ?? "", (player) => {
     player.staysActiveInBackground = true;
-    player.volume = 0.5;
     player.play();
   });
 
@@ -57,26 +53,26 @@ export function VideoPlayer() {
   );
 }
 
-function useVideoFrom(uid: string, from?: string) {
+function useVideoFrom(uid: string, from: string) {
   const results = useResults();
-  const playlist = useGenPlaylist(from ?? "");
+  const playlist = useIndexedPlaylist(from ?? "");
   const { queue, playing } = useQueue();
 
   if (from === "search") {
     const vid = results?.find((video) => video.uid === uid)?.vid;
     return { vid, playing: "" };
-  } else if (from) {
-    const vid = playlist?.find((video) => video.uid === uid)?.vid;
-    return { vid, playing: "" };
-  } else {
+  } else if (from === "queue") {
     const vid = queue.find((video) => video.uid === uid)?.vid;
     return { vid, playing };
+  } else {
+    const vid = playlist?.find((video) => video.uid === uid)?.vid;
+    return { vid, playing: "" };
   }
 }
 
 const expandedAtom = atom<string>();
 
-export function VideoCard({ uid, from }: { uid: string; from?: string }) {
+export function VideoCard({ uid, from }: { uid: string; from: string }) {
   const style = useStyle();
 
   const { vid, playing } = useVideoFrom(uid, from);
@@ -124,61 +120,17 @@ export function VideoCard({ uid, from }: { uid: string; from?: string }) {
           </View>
         </View>
       </View>
-      {expand && <VideoActions uid={uid} from={from} />}
+      {expand && <VideoAction uid={uid} from={from} />}
     </Pressable>
   );
 }
 
-function VideoActions({ uid, from }: { uid: string; from?: string }) {
-  const style = useStyle();
-
-  const play = useSetAtom(playAtom);
-  const remove = useSetAtom(removeVideoAtom);
-
-  const playlist = useGenPlaylist(from ?? "") ?? [];
-  const playQueue = useSetAtom(playQueueAtom);
-
-  const results = useResults();
-
-  return (
-    <View className="w-full flex-row gap-2 pt-1">
-      <Text className="hidden">{uid}</Text>
-      <Pressable
-        style={{ ...style }}
-        className="flex-1 flex-row items-center justify-center gap-1 rounded-md border p-1"
-        onPress={from
-          ? () =>
-            playQueue(
-              from === "search"
-                ? [
-                  {
-                    uid,
-                    vid: results.find((video) => video.uid === uid)?.vid!,
-                  },
-                ]
-                : playlist,
-              uid,
-            )
-          : () => play(uid)}
-      >
-        <SymbolView name={{ android: "play_circle" }} />
-        <Text className="text-black dark:text-white">Play</Text>
-      </Pressable>
-      <Pressable
-        style={{ ...style }}
-        className="flex-1 flex-row items-center justify-center gap-1 rounded-md border p-1"
-        onPress={() => from || remove(uid)}
-      >
-        <SymbolView name={{ android: "delete" }} />
-        <Text className="text-black dark:text-white">Remove</Text>
-      </Pressable>
-      <Pressable
-        style={{ ...style }}
-        className="flex-1 flex-row items-center justify-center gap-1 rounded-md border p-1"
-      >
-        <SymbolView name={{ android: "menu" }} />
-        <Text className="text-black dark:text-white">More</Text>
-      </Pressable>
-    </View>
-  );
+function VideoAction({ uid, from }: { uid: string; from: string }) {
+  if (from === "search") {
+    return <ResultActions uid={uid} />;
+  } else if (from === "queue") {
+    return <QueueActions uid={uid} />;
+  } else {
+    return <PlaylistActions uid={uid} from={from} />;
+  }
 }

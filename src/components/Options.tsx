@@ -1,5 +1,5 @@
 import { useServerURL, useSource } from "@/utils/innertube.ts";
-import { resetPlayingAtom } from "@/utils/queue.ts";
+import { resetPlayingAtom, resetQueueAtom } from "@/utils/queue.ts";
 import { useStyle } from "@/utils/style.ts";
 import { SymbolView } from "expo-symbols";
 import { useSetAtom } from "jotai";
@@ -32,12 +32,13 @@ export function Options() {
 }
 
 function ResetLocal() {
-  const resetTarget = useSetAtom(resetPlayingAtom);
+  const resetPlaying = useSetAtom(resetPlayingAtom);
+  const resetQueue = useSetAtom(resetQueueAtom);
 
   return (
     <View className="flex-row items-center justify-between">
       <Text className="text-black dark:text-white">RESET</Text>
-      <Pressable onPress={() => resetTarget()}>
+      <Pressable onPress={() => (resetPlaying(), resetQueue())}>
         <SymbolView name={{ android: "refresh" }} />
       </Pressable>
     </View>
